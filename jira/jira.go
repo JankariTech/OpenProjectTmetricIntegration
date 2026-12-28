@@ -57,6 +57,9 @@ func GetAllWorklogs(config *config.Config, user string, startDate string, endDat
 			worklogIds = append(worklogIds, value.Id)
 		}
 	}
+	// pages can overlap, so remove duplicated IDs
+	slices.Sort(worklogIds)
+	worklogIds = slices.Compact(worklogIds)
 
 	worklogListURL, _ := url.JoinPath(config.JiraUrl, "rest/api/3/worklog/list")
 	worklogListURL += "?expand=properties"
