@@ -13,10 +13,10 @@ on:
 jobs:
   junie:
     if: |
-      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@junie-agent')) ||
-      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@junie-agent')) ||
-      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@junie-agent')) ||
-      (github.event_name == 'issues' && (contains(github.event.issue.body, '@junie-agent') || contains(github.event.issue.title, '@junie-agent')))
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '#junie')) ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '#junie')) ||
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '#junie')) ||
+      (github.event_name == 'issues' && (contains(github.event.issue.body, '#junie') || contains(github.event.issue.title, '#junie')))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -43,6 +43,4 @@ jobs:
         with:
           openai_api_key : ${{ secrets.LLM_API_KEY }}
           model: "custom:qwen3.8:27b"
-          upload_junie_logs: true
           use_single_comment: "true"
-          prompt: "code-review"
