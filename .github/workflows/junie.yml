@@ -28,6 +28,13 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Install custom Junie profile
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.junie/models"
+          cp -v .github/junie-models/*.json "$HOME/.junie/models/"
+
+
       - name: Run Junie
         id: junie
         uses: JetBrains/junie-github-action@v1
