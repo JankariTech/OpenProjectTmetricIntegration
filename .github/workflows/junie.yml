@@ -44,3 +44,5 @@ jobs:
           openai_api_key : ${{ secrets.LLM_API_KEY }}
           model: "custom:qwen3.8:27b"
           upload_junie_logs: true
+          use_single_comment: "true"
+          prompt: "code-review"
