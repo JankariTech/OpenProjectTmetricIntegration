@@ -44,3 +44,4 @@ jobs:
           openai_api_key : ${{ secrets.LLM_API_KEY }}
           model: "custom:qwen3.8:27b"
           use_single_comment: "true"
+          trigger_phrase: "#junie"
