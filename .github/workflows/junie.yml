@@ -41,5 +41,5 @@ jobs:
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
         with:
-          junie_api_key: "does not matter not used"
+          openai_api_key : ${{ secrets.LLM_API_KEY }}
           model: "custom:qwen3.8:27b"
