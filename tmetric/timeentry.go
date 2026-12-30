@@ -67,6 +67,7 @@ type TimeEntry struct {
 	Project   Project `json:"project"`
 	Note      string  `json:"note"`
 	Tags      []Tag   `json:"tags"`
+	User      string
 }
 
 type DummyTimeEntry struct {

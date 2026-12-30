@@ -52,7 +52,7 @@ func checkTmetricEntries(checkWorktype bool, checkLink bool, clientIdsToCheck []
 	defer spinner.Stop()
 	spinner.Prefix = "Checking time entries in Tmetric... "
 	spinner.FinalMSG = "❌\n"
-	timeEntries, err := tmetric.GetAllTimeEntries(cfg, tmetricUser, startDate, endDate)
+	timeEntries, err := tmetric.GetAllTimeEntries(cfg, tmetricUsers, startDate, endDate)
 	if err != nil {
 		return nil, err
 	}

@@ -82,7 +82,7 @@ var diffCmd = &cobra.Command{
 		defer spinner.Stop()
 		spinner.Start()
 
-		tmetricTimeEntries, err := tmetric.GetAllTimeEntries(cfg, tmetricUser, startDate, endDate)
+		tmetricTimeEntries, err := tmetric.GetAllTimeEntries(cfg, tmetricUsers, startDate, endDate)
 		if err != nil {
 			_, _ = fmt.Fprint(os.Stderr, err)
 			os.Exit(1)
