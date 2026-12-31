@@ -19,7 +19,7 @@ jobs:
       (github.event_name == 'issues' && (contains(github.event.issue.body, '#junie') || contains(github.event.issue.title, '#junie')))
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       pull-requests: write
       issues: write
     steps:
@@ -36,7 +36,7 @@ jobs:
               const result = await github.rest.teams
                 .getMembershipForUserInOrg({ org: context.repo.owner, team_slug: team, username: actor });
               console.log(result) 
-              if (result.state !== 'active') {
+              if (result.data.state !== 'active') {
                 core.setFailed(`${actor} is not an active member of team '${team}'`);
                 process.exit(1);
               }
