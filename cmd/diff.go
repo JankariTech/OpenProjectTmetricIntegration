@@ -82,7 +82,7 @@ var diffCmd = &cobra.Command{
 		defer spinner.Stop()
 		spinner.Start()
 
-		tmetricTimeEntries, err := tmetric.GetAllTimeEntries(cfg, tmetricUser, startDate, endDate)
+		tmetricTimeEntries, err := tmetric.GetAllTimeEntries(cfg, tmetricUsers, startDate, endDate)
 		if err != nil {
 			_, _ = fmt.Fprint(os.Stderr, err)
 			os.Exit(1)
@@ -90,16 +90,16 @@ var diffCmd = &cobra.Command{
 
 		var openProjectTimeEntries []openproject.TimeEntry
 		if cfg.OpenProjectUrl != "" {
-			var openProjectUser openproject.User
-			if userNameFromCmd != "" {
+			var openProjectUsers []openproject.User
+			if len(userNamesFromCmd) > 0 {
 				var err error
-				openProjectUser, err = openproject.FindUserByName(cfg, userNameFromCmd)
+				openProjectUsers, err = openproject.FindUserByName(cfg, userNamesFromCmd)
 				if err != nil {
 					_, _ = fmt.Fprint(os.Stderr, err)
 					os.Exit(1)
 				}
 			}
-			openProjectTimeEntries, err = openproject.GetAllTimeEntries(cfg, openProjectUser, startDate, endDate, nil)
+			openProjectTimeEntries, err = openproject.GetAllTimeEntries(cfg, openProjectUsers, startDate, endDate, nil)
 			if err != nil {
 				_, _ = fmt.Fprint(os.Stderr, err)
 				os.Exit(1)
@@ -305,7 +305,7 @@ func init() {
 	diffCmd.Flags().StringVarP(&startDate, "start", "s", firstDayOfMonth, "start date")
 	today := time.Now().Format("2006-01-02")
 	diffCmd.Flags().StringVarP(&endDate, "end", "e", today, "end date")
-	diffCmd.Flags().StringVarP(
-		&userNameFromCmd, "user", "u", "", "name of the user that should be checked",
+	tmetricCmd.Flags().StringSliceVarP(
+		&userNamesFromCmd, "user", "u", []string{}, "comma separated list of users whose entries should be checked. Can be called multiple times.",
 	)
 }

@@ -183,39 +183,42 @@ func GetClientByName(config *config.Config, tmetricUser User, name string) (Clie
 	return Client{}, fmt.Errorf("could not find any client with name '%v'", name)
 }
 
-func GetAllTimeEntries(config *config.Config, tmetricUser User, startDate string, endDate string) ([]TimeEntry, error) {
+func GetAllTimeEntries(config *config.Config, tmetricUsers []User, startDate string, endDate string) ([]TimeEntry, error) {
 	httpClient := resty.New()
-	resp, err := httpClient.R().
-		SetAuthToken(config.TmetricToken).
-		Get(
-			fmt.Sprintf(
-				`%vaccounts/%v/timeentries?userId=%v&startDate=%v&endDate=%v`,
-				config.TmetricAPIV3BaseUrl,
-				tmetricUser.ActiveAccountId,
-				tmetricUser.Id,
-				startDate,
-				endDate,
-			),
-		)
-	if err != nil || resp.StatusCode() != 200 {
-		return nil, fmt.Errorf(
-			"cannot read timeentries. Error: '%v'. HTTP status code: %v", err, resp.StatusCode(),
-		)
-	}
-
-	var timeEntries []TimeEntry
-	err = json.Unmarshal(resp.Body(), &timeEntries)
-	if err != nil {
-		return nil, fmt.Errorf("error parsing time entries response: %v\n", err)
-	}
-
 	var timeEntriesOfTheSelectedClient []TimeEntry
-	for _, entry := range timeEntries {
-		if slices.Contains(config.OpenProjectTmetricClientIds, entry.Project.Client.Id) ||
-			slices.Contains(config.JiraTmetricClientIds, entry.Project.Client.Id) {
-			timeEntriesOfTheSelectedClient = append(timeEntriesOfTheSelectedClient, entry)
+	for _, tmetricUser := range tmetricUsers {
+		resp, err := httpClient.R().
+			SetAuthToken(config.TmetricToken).
+			Get(
+				fmt.Sprintf(
+					`%vaccounts/%v/timeentries?userId=%v&startDate=%v&endDate=%v`,
+					config.TmetricAPIV3BaseUrl,
+					tmetricUser.ActiveAccountId,
+					tmetricUser.Id,
+					startDate,
+					endDate,
+				),
+			)
+		if err != nil || resp.StatusCode() != 200 {
+			return nil, fmt.Errorf(
+				"cannot read timeentries. Error: '%v'. HTTP status code: %v", err, resp.StatusCode(),
+			)
+		}
+
+		var timeEntries []TimeEntry
+		err = json.Unmarshal(resp.Body(), &timeEntries)
+		if err != nil {
+			return nil, fmt.Errorf("error parsing time entries response: %v\n", err)
+		}
+		for _, entry := range timeEntries {
+			if slices.Contains(config.OpenProjectTmetricClientIds, entry.Project.Client.Id) ||
+				slices.Contains(config.JiraTmetricClientIds, entry.Project.Client.Id) {
+				entry.User = tmetricUser.Name
+				timeEntriesOfTheSelectedClient = append(timeEntriesOfTheSelectedClient, entry)
+			}
 		}
 	}
+
 	sort.Slice(timeEntriesOfTheSelectedClient, func(i, j int) bool {
 		return timeEntriesOfTheSelectedClient[i].StartTime < timeEntriesOfTheSelectedClient[j].StartTime
 	})

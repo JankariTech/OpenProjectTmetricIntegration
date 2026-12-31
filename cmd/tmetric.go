@@ -98,7 +98,7 @@ func handleEntriesWithoutIssue(timeEntries []tmetric.TimeEntry) error {
 	for _, batch := range batches {
 		fmt.Printf("Project: '%v'\n", batch.projectName)
 		for _, entry := range batch.entries {
-			fmt.Printf("  - %v %v-%v\n", entry.Note, entry.StartTime, entry.EndTime)
+			fmt.Printf("  - %v: %v %v-%v\n", entry.User, entry.Note, entry.StartTime, entry.EndTime)
 		}
 
 		foundInProjectManagement := false
@@ -357,7 +357,7 @@ var tmetricCmd = &cobra.Command{
 		return nil
 	},
 	Run: func(cmd *cobra.Command, args []string) {
-		timeEntries, err := tmetric.GetAllTimeEntries(cfg, tmetricUser, startDate, endDate)
+		timeEntries, err := tmetric.GetAllTimeEntries(cfg, tmetricUsers, startDate, endDate)
 		if err != nil {
 			_, _ = fmt.Fprint(os.Stderr, err)
 			os.Exit(1)
@@ -369,7 +369,7 @@ var tmetricCmd = &cobra.Command{
 		}
 
 		// after an update time entries receive a new id, so we need to fetch them again
-		timeEntries, err = tmetric.GetAllTimeEntries(cfg, tmetricUser, startDate, endDate)
+		timeEntries, err = tmetric.GetAllTimeEntries(cfg, tmetricUsers, startDate, endDate)
 		if err != nil {
 			_, _ = fmt.Fprint(os.Stderr, err)
 			os.Exit(1)
@@ -390,8 +390,8 @@ func init() {
 	tmetricCmd.Flags().StringVarP(&startDate, "start", "s", firstDayOfMonth, "start date")
 	today := time.Now().Format("2006-01-02")
 	tmetricCmd.Flags().StringVarP(&endDate, "end", "e", today, "end date")
-	tmetricCmd.Flags().StringVarP(
-		&userNameFromCmd, "user", "u", "", "name of the user whose entries should be checked",
+	tmetricCmd.Flags().StringSliceVarP(
+		&userNamesFromCmd, "user", "u", []string{}, "comma separated list of users whose entries should be checked. Can be called multiple times.",
 	)
 	tmetricCmd.Flags().BoolVarP(&batchMode, "batch", "b", false, "group time entries by project and assign WP/issue by batch")
 }

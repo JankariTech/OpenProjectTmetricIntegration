@@ -35,8 +35,10 @@ var startDate string
 var endDate string
 var exportDate string
 var userNameFromCmd string
+var userNamesFromCmd []string
 var cfg *config.Config
 var tmetricUser tmetric.User
+var tmetricUsers []tmetric.User
 var tmetricActor tmetric.User
 
 // rootCmd represents the base command when called without any subcommands
@@ -55,6 +57,18 @@ var rootCmd = &cobra.Command{
 			tmetricUser, err = tmetric.FindUserByName(cfg, tmetricUserMe, userNameFromCmd)
 			if err != nil {
 				return err
+			}
+		}
+
+		if len(userNamesFromCmd) == 0 {
+			tmetricUsers = append(tmetricUsers, tmetricUserMe)
+		} else {
+			for _, userName := range userNamesFromCmd {
+				tUser, err := tmetric.FindUserByName(cfg, tmetricUserMe, userName)
+				if err != nil {
+					return err
+				}
+				tmetricUsers = append(tmetricUsers, tUser)
 			}
 		}
 		return nil
