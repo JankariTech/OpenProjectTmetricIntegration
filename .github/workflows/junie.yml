@@ -28,12 +28,13 @@ jobs:
         env:
           TEAM_SLUG: "Developers"
         with:
+          github-token: ${{ secrets.ORG_READ_TOKEN }}
           script: |
             const actor = '${{ github.actor }}';
             const team  = process.env.TEAM_SLUG;
             try {
               const result = await github.rest.teams
-                .getMembershipInOrgByTeamNameAndUsername({ org: context.repo.owner, team_slug: team, username: actor });
+                .getMembershipForUserInOrg({ org: context.repo.owner, team_slug: team, username: actor });
               console.log(result) 
               if (result.state !== 'active') {
                 core.setFailed(`${actor} is not an active member of team '${team}'`);
