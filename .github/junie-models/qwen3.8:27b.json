@@ -1,0 +1,14 @@
+{
+  "id": "qwen3.8:27b",
+  "baseUrl": "https://ai.jankari.tech/api/v1/chat/completions",
+  "apiType": "OpenAICompletion",
+  "apiKey": "${LLM_API_KEY}",
+  "maxContextLength": 64000,
+  "temperature": 0.3,
+  "primaryModel": {
+    "id": "qwen3.8:27b"
+  },
+  "fasterModel": {
+    "id": "llama3.2:1b-4k"
+  }
+}

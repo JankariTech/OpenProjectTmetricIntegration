@@ -1,0 +1,47 @@
+name: Junie
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  issues:
+    types: [opened, assigned]
+  pull_request_review:
+    types: [submitted]
+
+jobs:
+  junie:
+    if: |
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '#junie')) ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '#junie')) ||
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '#junie')) ||
+      (github.event_name == 'issues' && (contains(github.event.issue.body, '#junie') || contains(github.event.issue.title, '#junie')))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install custom Junie profile
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.junie/models"
+          cp -v .github/junie-models/*.json "$HOME/.junie/models/"
+
+
+      - name: Run Junie
+        id: junie
+        uses: JetBrains/junie-github-action@v1
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        with:
+          openai_api_key : ${{ secrets.LLM_API_KEY }}
+          model: "custom:qwen3.8:27b"
+          use_single_comment: "true"
+          trigger_phrase: "#junie"
