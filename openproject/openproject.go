@@ -28,17 +28,27 @@ import (
 	"github.com/tidwall/gjson"
 )
 
-func GetAllTimeEntries(config *config.Config, user User, startDate string, endDate string, workpackages []any) ([]TimeEntry, error) {
+func GetAllTimeEntries(config *config.Config, users []User, startDate string, endDate string, workpackages []any) ([]TimeEntry, error) {
 	httpClient := resty.New()
 	openProjectUrl, _ := url.JoinPath(config.OpenProjectUrl, "/api/v3/time_entries")
-	var userString string
+	var usersArray []string
 
 	// use ether "me" in the request or the id of the user
-	if user == (User{}) {
-		userString = "me"
+	if len(users) == 0 {
+		usersArray = []string{"me"}
 	} else {
-		userString = strconv.Itoa(user.Id)
+		for _, user := range users {
+			usersArray = append(usersArray, strconv.Itoa(user.Id))
+		}
 	}
+
+	userJson, err := json.Marshal(usersArray)
+	if err != nil {
+		return []TimeEntry{}, fmt.Errorf(
+			"error building users filter query for OpenProject: %v", err,
+		)
+	}
+	usersString := string(userJson)
 
 	filters := "["
 	if workpackages != nil && len(workpackages) > 0 {
@@ -46,7 +56,7 @@ func GetAllTimeEntries(config *config.Config, user User, startDate string, endDa
 		filters += fmt.Sprintf(`{"entity_id": {"operator":"=","values": %v}},`, string(entityIds))
 	}
 	// the operator is '<>d' ("\u003c\u003ed") and means between the dates
-	filters += fmt.Sprintf(`{"user":{"operator":"=","values":["%v"]}},{"spent_on":{"operator":"\u003c\u003ed","values":["%v","%v"]}}]`, userString, startDate, endDate)
+	filters += fmt.Sprintf(`{"user":{"operator":"=","values":%v}},{"spent_on":{"operator":"\u003c\u003ed","values":["%v","%v"]}}]`, usersString, startDate, endDate)
 	resp, err := httpClient.R().
 		SetBasicAuth("apikey", config.OpenProjectToken).
 		SetHeader("Content-Type", "application/json").
@@ -56,8 +66,8 @@ func GetAllTimeEntries(config *config.Config, user User, startDate string, endDa
 		Get(openProjectUrl)
 	if err != nil || resp.StatusCode() != 200 {
 		return nil, fmt.Errorf(
-			"cannot read timeentries from OpenProject for user '%v'. Error: '%v'. HTTP status code: %v",
-			user.Name,
+			"cannot read timeentries from OpenProject for users '%v'. Error: '%v'. HTTP status code: %v",
+			usersString,
 			err,
 			resp.StatusCode(),
 		)

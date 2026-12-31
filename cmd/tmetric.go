@@ -390,11 +390,8 @@ func init() {
 	tmetricCmd.Flags().StringVarP(&startDate, "start", "s", firstDayOfMonth, "start date")
 	today := time.Now().Format("2006-01-02")
 	tmetricCmd.Flags().StringVarP(&endDate, "end", "e", today, "end date")
-	tmetricCmd.Flags().StringVarP(
-		&userNameFromCmd, "user", "", "", "name of the user whose entries should be checked",
-	)
 	tmetricCmd.Flags().StringSliceVarP(
-		&userNamesFromCmd, "users", "u", []string{}, "name(s) of the user whose entries should be checked",
+		&userNamesFromCmd, "user", "u", []string{}, "comma separated list of users whose entries should be checked. Can be called multiple times.",
 	)
 	tmetricCmd.Flags().BoolVarP(&batchMode, "batch", "b", false, "group time entries by project and assign WP/issue by batch")
 }
