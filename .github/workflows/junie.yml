@@ -23,6 +23,28 @@ jobs:
       pull-requests: write
       issues: write
     steps:
+      - name: Verify actor is a team member
+        uses: actions/github-script@v7
+        env:
+          TEAM_SLUG: "Developers"
+        with:
+          script: |
+            const actor = '${{ github.actor }}';
+            const team  = process.env.TEAM_SLUG;
+            try {
+              const result = await github.rest.teams
+                .getMembershipForUserInOrg({ org: context.repo.owner, team_slug: team, username: actor });
+              console.log(result) 
+              if (result.state !== 'active') {
+                core.setFailed(`${actor} is not an active member of team '${team}'`);
+                process.exit(1);
+              }
+            } catch (err) {
+              // 404 → not a member (or not in this org)
+              core.setFailed(`${actor} is not in team '${team}' (or has no access): ${err.message}`);
+              process.exit(1);
+            }
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
