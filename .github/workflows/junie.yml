@@ -30,7 +30,7 @@ jobs:
         with:
           github-token: ${{ secrets.ORG_READ_TOKEN }}
           script: |
-            const actor = process.env.GITHUB_ACTOR;
+            const actor = process.env.GITHUB_TRIGGERING_ACTOR;
             const team  = process.env.TEAM_SLUG;
             try {
               const result = await github.rest.teams
